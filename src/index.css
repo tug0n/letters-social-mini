@@ -1,0 +1,278 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-hover: #f9fafb;
+  --ink: #111827;
+  --ink-secondary: #4b5563;
+  --ink-muted: #9ca3af;
+  --line: #e5e7eb;
+  --accent: #1877f2;
+  --accent-bg: rgba(24, 119, 242, 0.08);
+  --like: #e11d48;
+  --like-bg: rgba(225, 29, 72, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top bar cố định như app mạng xã hội */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(0, 110, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 16px;
+  text-align: center;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: white;
+}
+
+.header p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: white;
+  font-weight: 500;
+}
+
+/* Cột feed trung tâm (chuẩn 580px - 620px như X/Threads) */
+.page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 14px 12px 32px;
+  min-height: calc(100vh - 120px);
+}
+
+/* Thanh điều khiển Ẩn/Hiện bảng tin ở đầu feed */
+.page > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.page > button:hover {
+  background: var(--surface-hover);
+  border-color: #d1d5db;
+}
+
+.page > button::before {
+  content: "⇄";
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+/* Khối feed */
+.feed {
+  margin-top: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.feed h2 {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  background: #fafafa;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Từng item bài viết nối tiếp nhau trên cùng 1 dòng feed */
+.post-card {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.15s ease;
+}
+
+.post-card:last-child {
+  border-bottom: none;
+}
+
+.post-card:hover {
+  background: var(--surface-hover);
+}
+
+/* Hàng tác giả + thời gian */
+.post-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.post-meta strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Avatar tròn màu sắc khác nhau theo từng bài */
+.post-meta strong::before {
+  content: "";
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.post-card:nth-child(5n + 2) .post-meta strong::before {
+  background: linear-gradient(135deg, #10b981, #047857);
+}
+
+.post-card:nth-child(5n + 3) .post-meta strong::before {
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+}
+
+.post-card:nth-child(5n + 4) .post-meta strong::before {
+  background: linear-gradient(135deg, #f59e0b, #b45309);
+}
+
+.post-card:nth-child(5n + 5) .post-meta strong::before {
+  background: linear-gradient(135deg, #ec4899, #be185d);
+}
+
+.post-meta span {
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* Nội dung bài đăng — thụt lề thẳng hàng với tên tác giả (36px avatar + 10px gap = 46px) */
+.post-card p {
+  margin: 6px 0 10px 46px;
+  font-size: 14.5px;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+/* Hàng nút Like & đếm lượt thích */
+.post-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  margin-left: 46px;
+}
+
+.post-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  color: var(--ink-secondary);
+  border: none;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.post-actions button::before {
+  content: "♡";
+  font-size: 15px;
+  line-height: 1;
+}
+
+.post-actions button:hover {
+  background: var(--like-bg);
+  color: var(--like);
+}
+
+.post-actions button:hover::before {
+  content: "♥";
+}
+
+.post-actions button[aria-pressed="true"] {
+  background: var(--like-bg);
+  color: var(--like);
+  animation: like-pop 0.3s ease-out;
+}
+
+.post-actions button[aria-pressed="true"]::before {
+  content: "♥";
+}
+
+.post-actions button:active {
+  transform: scale(0.94);
+}
+
+.post-actions span {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+@keyframes like-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-actions button[aria-pressed="true"] {
+    animation: none;
+  }
+}
+
+/* Footer gọn nhẹ */
+.footer {
+  text-align: center;
+  padding: 18px 12px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
