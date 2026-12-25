@@ -34,6 +34,7 @@ function LoginForm({ onLogin, onNavigate }) {
             type="email"
             autoComplete="email"
             value={email}
+            placeholder="user@gmail.com"
             onChange={event => setEmail(event.target.value)}
             required
           />
@@ -45,6 +46,7 @@ function LoginForm({ onLogin, onNavigate }) {
             type="password"
             autoComplete="current-password"
             value={password}
+            placeholder="12345678"
             onChange={event => setPassword(event.target.value)}
             required
           />
