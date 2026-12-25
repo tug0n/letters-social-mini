@@ -10,14 +10,17 @@ function sanitizeText(rawText) {
     .trim();
 }
 
-function CreatePostForm({ onAddPost, onClose }) {
-  const [author, setAuthor] = useState("");
+function CreatePostForm({ authorName, onAddPost, onClose }) {
+  const [author, setAuthor] = useState(authorName);
   const [topic, setTopic] = useState("React");
   const [content, setContent] = useState("");
   const [errors, setErrors] = useState({});
+  const [saveError, setSaveError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (isSaving) return;
 
     const cleanAuthor = sanitizeText(author);
     const cleanContent = sanitizeText(content);
@@ -40,10 +43,18 @@ function CreatePostForm({ onAddPost, onClose }) {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    onAddPost({ author: cleanAuthor, topic, content: cleanContent });
-    setAuthor("");
-    setTopic("React");
-    setContent("");
+    setIsSaving(true);
+    setSaveError("");
+    try {
+      await onAddPost({ author: cleanAuthor, topic, content: cleanContent });
+      setAuthor("");
+      setTopic("React");
+      setContent("");
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Không thể lưu bài viết.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return createPortal(
@@ -51,7 +62,7 @@ function CreatePostForm({ onAddPost, onClose }) {
       className="modal-backdrop"
       role="presentation"
       onMouseDown={event => {
-        if (event.target === event.currentTarget) onClose();
+        if (!isSaving && event.target === event.currentTarget) onClose();
       }}
     >
       <section
@@ -62,7 +73,7 @@ function CreatePostForm({ onAddPost, onClose }) {
       >
         <div className="modal-heading">
           <h2 id="create-post-title">Tạo bài viết</h2>
-          <button className="modal-close" type="button" onClick={onClose} aria-label="Đóng">
+          <button className="modal-close" type="button" onClick={onClose} aria-label="Đóng" disabled={isSaving}>
             ×
           </button>
         </div>
@@ -72,14 +83,10 @@ function CreatePostForm({ onAddPost, onClose }) {
             <input
               id="post-author"
               type="text"
-              placeholder="Nhập tên tác giả..."
+              readOnly
               value={author}
               aria-invalid={Boolean(errors.author)}
               aria-describedby={errors.author ? "author-error" : undefined}
-              onChange={event => {
-                setAuthor(event.target.value);
-                if (errors.author) setErrors(prev => ({ ...prev, author: "" }));
-              }}
             />
             {errors.author && (
               <small className="error-text" id="author-error">{errors.author}</small>
@@ -93,6 +100,9 @@ function CreatePostForm({ onAddPost, onClose }) {
               value={topic}
               onChange={event => setTopic(event.target.value)}
             >
+              <option>Học tập</option>
+              <option>Công nghệ</option>
+              <option>Chia sẻ</option>
               <option>React</option>
               <option>JavaScript</option>
               <option>UI/UX</option>
@@ -122,8 +132,11 @@ function CreatePostForm({ onAddPost, onClose }) {
           </div>
 
           <div className="modal-actions">
-            <button className="secondary-button" type="button" onClick={onClose}>Hủy</button>
-            <button className="primary-button" type="submit">Đăng bài</button>
+            {saveError && <small className="error-text" role="alert">{saveError}</small>}
+            <button className="secondary-button" type="button" onClick={onClose} disabled={isSaving}>Hủy</button>
+            <button className="primary-button" type="submit" disabled={isSaving}>
+              {isSaving ? "Đang lưu..." : "Đăng bài"}
+            </button>
           </div>
         </form>
       </section>

@@ -1,7 +1,16 @@
 import { useEffect } from "react";
 import PostCard from "./PostCard";
 
-function NewsFeed({ posts, onLike, onAddComment, onDeleteComment, onDeletePost, onShare }) {
+function NewsFeed({
+  posts,
+  totalPosts,
+  currentUser,
+  onLike,
+  onAddComment,
+  onDeleteComment,
+  onDeletePost,
+  onShare,
+}) {
   console.log("Render NewsFeed");
 
   useEffect(() => {
@@ -17,6 +26,7 @@ function NewsFeed({ posts, onLike, onAddComment, onDeleteComment, onDeletePost, 
           <PostCard
             key={post.id}
             post={post}
+            currentUser={currentUser}
             onLike={onLike}
             onAddComment={onAddComment}
             onDeleteComment={onDeleteComment}
@@ -25,7 +35,11 @@ function NewsFeed({ posts, onLike, onAddComment, onDeleteComment, onDeletePost, 
           />
         ))
       ) : (
-        <p className="empty-feed">Không tìm thấy bài viết phù hợp.</p>
+        <p className="empty-feed">
+          {totalPosts === 0
+            ? "Chưa có bài viết nào. Hãy đăng bài đầu tiên!"
+            : "Không tìm thấy bài viết phù hợp."}
+        </p>
       )}
     </section>
   );

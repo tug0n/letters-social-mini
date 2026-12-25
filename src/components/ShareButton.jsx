@@ -5,9 +5,12 @@ function ShareButton({ post, onShare }) {
   const [isOpen, setIsOpen] = useState(false);
   const [commentary, setCommentary] = useState("");
   const [error, setError] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (isSaving) return;
     const cleanCommentary = commentary
       .replace(/<[^>]*>/g, "")
       .replace(/[ \t]+/g, " ")
@@ -18,10 +21,18 @@ function ShareButton({ post, onShare }) {
       return;
     }
 
-    onShare(post, cleanCommentary);
-    setCommentary("");
-    setError("");
-    setIsOpen(false);
+    setIsSaving(true);
+    setSaveError("");
+    try {
+      await onShare(post, cleanCommentary);
+      setCommentary("");
+      setError("");
+      setIsOpen(false);
+    } catch (saveFailure) {
+      setSaveError(saveFailure instanceof Error ? saveFailure.message : "Không thể lưu bài chia sẻ.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -40,7 +51,7 @@ function ShareButton({ post, onShare }) {
             className="modal-backdrop"
             role="presentation"
             onMouseDown={event => {
-              if (event.target === event.currentTarget) setIsOpen(false);
+              if (!isSaving && event.target === event.currentTarget) setIsOpen(false);
             }}
           >
             <section
@@ -56,6 +67,7 @@ function ShareButton({ post, onShare }) {
                   type="button"
                   onClick={() => setIsOpen(false)}
                   aria-label="Đóng"
+                  disabled={isSaving}
                 >
                   ×
                 </button>
@@ -72,6 +84,7 @@ function ShareButton({ post, onShare }) {
                     onChange={event => {
                       setCommentary(event.target.value);
                       if (error) setError("");
+                      if (saveError) setSaveError("");
                     }}
                   />
                   {error && (
@@ -80,15 +93,18 @@ function ShareButton({ post, onShare }) {
                     </small>
                   )}
                 </div>
+                {saveError && <small className="error-text" role="alert">{saveError}</small>}
                 <div className="share-preview">
                   <strong>{post.kind === "share" ? post.sharedPost.author : post.author}</strong>
                   <p>{post.kind === "share" ? post.sharedPost.content : post.content}</p>
                 </div>
                 <div className="modal-actions">
-                  <button className="secondary-button" type="button" onClick={() => setIsOpen(false)}>
+                  <button className="secondary-button" type="button" onClick={() => setIsOpen(false)} disabled={isSaving}>
                     Hủy
                   </button>
-                  <button className="primary-button" type="submit">Đăng chia sẻ</button>
+                  <button className="primary-button" type="submit" disabled={isSaving}>
+                    {isSaving ? "Đang lưu..." : "Đăng chia sẻ"}
+                  </button>
                 </div>
               </form>
             </section>
